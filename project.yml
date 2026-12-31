@@ -1,0 +1,140 @@
+name: SnapCards
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.snapcards
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  SnapCards:
+    type: application
+    platform: iOS
+    sources: [SnapCards, Shared]
+    dependencies:
+      - target: SnapCardsWidget
+        embed: true
+    entitlements:
+      path: SnapCards/SnapCards.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.snapcards]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: SnapCards AppStore
+    info:
+      path: SnapCards/Info.plist
+      properties:
+        CFBundleDisplayName: SnapCards
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: 拍摄单词表或笔记，在本机识别文字并制作记忆卡。
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.hgsldswk.snapcards.backup]
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.snapcards.routing
+            CFBundleURLSchemes: [snapcards]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: SnapCards Deck
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.snapcards.deck]
+          - CFBundleTypeName: SnapCards Backup
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.snapcards.backup]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.hgsldswk.snapcards.deck
+            UTTypeDescription: SnapCards Deck
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [snapdeck]
+          - UTTypeIdentifier: com.hgsldswk.snapcards.backup
+            UTTypeDescription: SnapCards Backup
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [snapbackup]
+  SnapCardsWidget:
+    type: app-extension
+    platform: iOS
+    sources: [SnapCardsWidget, Shared, SnapCards/Localizable.xcstrings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: SnapCards Widget AppStore
+    entitlements:
+      path: SnapCardsWidget/SnapCardsWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.snapcards]
+    info:
+      path: SnapCardsWidget/Info.plist
+      properties:
+        CFBundleDisplayName: SnapCards
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  SnapCardsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SnapCardsTests]
+    dependencies:
+      - target: SnapCards
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SnapCards.app/SnapCards"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  SnapCardsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SnapCardsUITests]
+    dependencies:
+      - target: SnapCards
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: SnapCards
+schemes:
+  SnapCards:
+    build:
+      targets:
+        SnapCards: all
+        SnapCardsTests: [test]
+    test:
+      config: Debug
+      targets: [SnapCardsTests]
+  SnapCardsUI:
+    build:
+      targets:
+        SnapCards: all
+        SnapCardsUITests: [test]
+    test:
+      config: Debug
+      targets: [SnapCardsUITests]
